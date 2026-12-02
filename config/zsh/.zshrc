@@ -1,5 +1,5 @@
 # Adapted from TenofHearts/dotfiles for macOS.
-typeset -U path
+typeset -U PATH path
 [[ -d "$HOME/.local/bin" ]] && path=("$HOME/.local/bin" $path)
 # Also support non-login terminal shells; keep rustup's proxies ahead of system tools.
 [[ ! -d "${HOMEBREW_PREFIX:-/opt/homebrew}/opt/rustup/bin" ]] ||
@@ -132,6 +132,9 @@ _dotfiles_brew_prefix=${HOMEBREW_PREFIX:-/opt/homebrew}
 if (( $+commands[zoxide] )); then
   eval "$(zoxide init zsh --cmd j)"
 fi
+if (( $+commands[rbenv] )); then
+  eval "$(rbenv init - --no-rehash zsh)"
+fi
 if [[ -r $_dotfiles_brew_prefix/share/zsh-autosuggestions/zsh-autosuggestions.zsh ]]; then
   source "$_dotfiles_brew_prefix/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
 fi
@@ -149,11 +152,31 @@ fi
 if [[ -o interactive && -t 1 && ${DOTFILES_WELCOME:-1} == 1 ]] &&
    (( $+commands[fortune] && $+commands[cowsay] )) &&
    [[ -r ~/.config/cowsay/stegosaurus_and_cat.cow ]]; then
-  if (( $+commands[lolcat] )); then
-    fortune | cowsay -f "$HOME/.config/cowsay/stegosaurus_and_cat.cow" | lolcat
+  _dotfiles_lolcat=${commands[lolcat]:-}
+  if [[ $_dotfiles_lolcat == "${${RBENV_ROOT:-$HOME/.rbenv}%/}/shims/lolcat" ]] &&
+     (( $+commands[rbenv] )); then
+    # Resolve the rbenv shim so project-local .ruby-version files without
+    # lolcat fall back cleanly instead of printing an rbenv error.
+    if ! _dotfiles_lolcat=$(command rbenv which lolcat 2>/dev/null); then
+      _dotfiles_lolcat_version=$(command rbenv global 2>/dev/null | head -n 1)
+      if [[ -z $_dotfiles_lolcat_version || $_dotfiles_lolcat_version == system ]] ||
+         ! _dotfiles_lolcat=$(RBENV_VERSION=$_dotfiles_lolcat_version command rbenv which lolcat 2>/dev/null); then
+        _dotfiles_lolcat_version=$(command rbenv whence lolcat 2>/dev/null | head -n 1)
+        if [[ -n $_dotfiles_lolcat_version ]]; then
+          _dotfiles_lolcat=$(RBENV_VERSION=$_dotfiles_lolcat_version command rbenv which lolcat 2>/dev/null) || _dotfiles_lolcat=
+        else
+          _dotfiles_lolcat=
+        fi
+      fi
+      unset _dotfiles_lolcat_version
+    fi
+  fi
+  if [[ -n $_dotfiles_lolcat ]]; then
+    fortune | cowsay -f "$HOME/.config/cowsay/stegosaurus_and_cat.cow" | "$_dotfiles_lolcat"
   else
     fortune | cowsay -f "$HOME/.config/cowsay/stegosaurus_and_cat.cow"
   fi
+  unset _dotfiles_lolcat
 fi
 
 # Highlighting must be loaded after widgets and other plugins.

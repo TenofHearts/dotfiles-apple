@@ -9,5 +9,8 @@ fi
   export PATH="${HOMEBREW_PREFIX:-/opt/homebrew}/opt/rustup/bin:$PATH"
 [[ ! -d "${CARGO_HOME:-$HOME/.cargo}/bin" ]] ||
   export PATH="${CARGO_HOME:-$HOME/.cargo}/bin:$PATH"
+# Keep rbenv shims ahead of macOS system Ruby in login shells.
+[[ ! -d "${RBENV_ROOT:-$HOME/.rbenv}/shims" ]] ||
+  export PATH="${RBENV_ROOT:-$HOME/.rbenv}/shims:$PATH"
 [[ -r ~/.zprofile.local ]] && source ~/.zprofile.local
 
