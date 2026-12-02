@@ -2,14 +2,27 @@ local sbar = require('sketchybar')
 local theme = require('plugins.theme')
 local util = require('plugins.util')
 local spacing = require('plugins.spacing')
+local badge = require('plugins.wm.badge')
 local M = {}
-local items, rows, occupied = {}, {}, {}
+local items, layouts, rows, occupied = {}, {}, {}, {}
 local mode, controller
 local generation, refreshing, pending = 0, false, false
 local settling, topology_generation = false, 0
 local refresh, highlight, schedule
 local screens_cache
 local function name(workspace) return 'omniwm.workspace.' .. util.hex(workspace) end
+local function layout_name(display) return 'omniwm.layout.d' .. display end
+local function set_layout(display, layout, defer_move)
+  local item = layouts[display]
+  local created = false
+  if not item then
+    item = badge.add(layout_name(display), {display=display, drawing=false})
+    layouts[display], created = item, true
+    if not defer_move then util.move_before({layout_name(display)}, 'omniwm.mode') end
+  end
+  badge.set_layout(item, layout)
+  return created
+end
 local function style(workspace, active, monitor)
   local item = items[workspace]
   if not item then return end
@@ -54,6 +67,7 @@ highlight = function(workspace)
       changed = changed or row['workspace-is-visible'] ~= active
       row['workspace-is-visible'] = active
       style(row.workspace, active, display)
+      if active then set_layout(display, row.layout) end
     end
   end
   require('plugins.omniwm.windows').set_workspaces(rows)
@@ -81,24 +95,35 @@ refresh = function()
     util.set(controller, {label=''})
     rows, occupied = results.rows, {}
     for _, row in ipairs(results.occupied) do occupied[row.workspace] = true end
-    local desired = {}
+    local desired, active_displays, added_layouts = {}, {}, {}
     for _, row in ipairs(rows) do
       local workspace = row.workspace
+      local display = row['monitor-appkit-nsscreen-screens-id']
       desired[workspace] = true
       if not items[workspace] then add(workspace) end
-      style(workspace, row['workspace-is-visible'], row['monitor-appkit-nsscreen-screens-id'])
+      style(workspace, row['workspace-is-visible'], display)
+      if row['workspace-is-visible'] then
+        active_displays[display] = true
+        if set_layout(display, row.layout, true) then
+          added_layouts[#added_layouts+1] = layout_name(display)
+        end
+      end
     end
     for workspace, item in pairs(items) do
       if not desired[workspace] then sbar.remove(item); items[workspace] = nil end
     end
+    for display, item in pairs(layouts) do
+      if not active_displays[display] then sbar.remove(item); layouts[display] = nil end
+    end
+    if #added_layouts > 0 then util.move_before(added_layouts, 'omniwm.mode') end
     require('plugins.omniwm.windows').set_workspaces(rows)
-    -- Keep workspaces together before the mode indicator in OmniWM's order.
+    -- Keep workspaces together before the window title in OmniWM's order.
     -- Reorder only permutes existing slots, so move items in one CLI batch.
     local order = {}
     for _, row in ipairs(rows) do order[#order+1] = name(row.workspace) end
     local membership = table.concat(order, '\n')
     if M.membership ~= membership then
-      util.move_before(order, 'omniwm.mode')
+      util.move_before(order, 'omniwm.workspaces.end')
       M.membership = membership
     end
     if pending then schedule() end
@@ -117,11 +142,12 @@ refresh = function()
   if screens_cache then query(screens_cache, 0)
   else util.macos(state.screens, query) end
 end
-function M.setup()
+function M.setup_workspaces()
   for i=1,9 do add(tostring(i)) end
-  mode = sbar.add('item', 'omniwm.mode', {position='left',
-    padding_left=spacing.between-spacing.inside/2, icon={drawing=false},
-    label={string='…', font='Hack Nerd Font:Bold:11.0', padding_left=0}})
+  sbar.add('item', 'omniwm.workspaces.end', {position='left', drawing=false, width=0})
+end
+function M.setup()
+  mode = badge.add('omniwm.mode', {label={string='…'}})
   sbar.add('event', 'omniwm_event')
   controller = sbar.add('item', 'omniwm.refresh', {position='left', drawing=false, update_freq=30})
   local config = os.getenv('CONFIG_DIR') or os.getenv('HOME') .. '/.config/sketchybar'
@@ -130,7 +156,7 @@ function M.setup()
     local file = io.open(state_path, 'r')
     local current = file and file:read('*l') or 'main'
     if file then file:close() end
-    util.set(mode, {label={string=current:upper(), color=current == 'main' and theme.text or theme.mode}})
+    badge.set_mode(mode, current)
   end
   local function ensure(action)
     refresh_mode()

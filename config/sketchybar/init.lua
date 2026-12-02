@@ -10,10 +10,12 @@ sbar.bar({display='all', position='top', topmost=false, y_offset=0,
 sbar.default({padding_left=math.floor(spacing.between/2), padding_right=math.ceil(spacing.between/2),
   icon={font='Hack Nerd Font:Bold:14.0', color=theme.text, padding_left=0, padding_right=0},
   label={font='Hack Nerd Font:Bold:12.0', color=theme.text, padding_left=spacing.inside, padding_right=0}})
--- Precreate persistent workspaces so their position precedes the mode indicator.
+-- Order left-side groups as: Workspaces | Title | App Icons | Layout | Mode.
 local backend = require('plugins.wm').backend
-require('plugins.' .. backend).setup()
+local wm = require('plugins.' .. backend)
+wm.setup_workspaces()
 require(backend == 'omniwm' and 'plugins.omniwm.windows' or 'plugins.front_app')
+wm.setup()
 require('plugins.clock')
 require('plugins.battery')
 require('plugins.bluetooth')

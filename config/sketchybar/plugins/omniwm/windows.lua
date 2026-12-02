@@ -2,8 +2,10 @@ local sbar = require('sketchybar')
 local json = require('dkjson')
 local util = require('plugins.util')
 local theme = require('plugins.theme')
+local spacing = require('plugins.spacing')
 local state = require('plugins.omniwm.window-state')
 local title = sbar.add('item', 'front_app', {position='left',
+  padding_left=spacing.between-spacing.inside/2,
   icon={drawing=false}, label={string='', max_chars=28, padding_left=0}})
 sbar.add('item', 'omniwm.windows.end', {position='left', drawing=false, width=0})
 local windows, workspace, focused, fallback = {}, nil, nil, ''

@@ -88,7 +88,7 @@ local function subscribe()
   local buffer = ''
   local output = uv.new_pipe(false)
   process = assert(uv.spawn(state_api.executable, {
-    args={'subscribe', 'focus,active-workspace,focused-monitor,windows-changed,display-changed', '--format', 'ndjson'},
+    args={'subscribe', 'focus,active-workspace,focused-monitor,windows-changed,display-changed,layout-changed', '--format', 'ndjson'},
     stdio={nil, output, 2}
   }, function()
     process:close(); process = nil
