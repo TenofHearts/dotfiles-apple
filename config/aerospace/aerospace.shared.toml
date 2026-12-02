@@ -20,13 +20,13 @@ default-root-container-orientation = 'auto'
 
 # Space between tiles and around the workspace (macOS logical points).
 [gaps]
-inner.horizontal = 2
-inner.vertical = 2
-outer.left = 5
-outer.right = 5
-# Keep the original 5-point gap below macOS's usable screen area.
-outer.top = 5
-outer.bottom = 5
+inner.horizontal = 4
+inner.vertical = 4
+outer.left = 8
+outer.right = 8
+# Keep an 8-point gap below macOS's usable screen area.
+outer.top = 8
+outer.bottom = 8
 
 # Browser picture-in-picture windows float; Windows process/class rules do not apply.
 

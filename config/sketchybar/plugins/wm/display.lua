@@ -51,7 +51,7 @@ function M.plan(screens, monitors)
     local id = assert(ids[screen.screen], 'Display topology is changing')
     seen[screen.screen] = true
     local height = math.floor(heights[screen.notch and 'notch' or 'plain'])
-    gaps[#gaps+1] = {id=id, top=math.ceil(math.max(0, height - screen.inset) + 5)}
+    gaps[#gaps+1] = {id=id, top=math.ceil(math.max(0, height - screen.inset) + 8)}
   end
   for id in pairs(ids) do assert(seen[id], 'Display topology is changing') end
   table.sort(gaps, function(a, b) return a.id < b.id end)
@@ -60,7 +60,7 @@ function M.plan(screens, monitors)
     properties[kind == 'notch' and 'notch_display_height' or 'height'] = math.floor(height)
     maximum = math.max(maximum, height)
   end
-  return properties, gaps, math.ceil(maximum + 5)
+  return properties, gaps, math.ceil(maximum + 8)
 end
 M.metrics = metrics
 return M
