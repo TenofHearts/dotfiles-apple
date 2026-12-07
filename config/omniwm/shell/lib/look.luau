@@ -10,6 +10,14 @@ return require("./skin")({
                 color = workspace.focused and "foreground" or "mutedForeground" },
         }
     end,
+    workspaceGroup = function(_, pills, _, _, metrics)
+        if metrics.vertical then return nil end
+        if metrics.capsule and metrics.indicator ~= "pills" then
+            pills.radius, pills.fill = 6 * metrics.scale, "foreground/0.06"
+            pills.h, pills.pad = metrics.across, 2
+        end
+        return ui.row{ ui.box{ w = 8, h = 1 }, ui.row(pills) }
+    end,
     workspacePill = function(pill, workspace)
         if workspace.focused then pill.fill = "foreground/0.15" end
     end,

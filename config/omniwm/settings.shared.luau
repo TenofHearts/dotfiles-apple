@@ -41,9 +41,10 @@ return {
   hiddenBar = { enabled = false },
   mouseWarp = { enabled = false },
   niri = {
-    alwaysCenterSingleColumn = false, centerFocusedColumn = "onOverflow", edgeGaps = true, infiniteLoop = false,
+    alwaysCenterSingleColumn = false, centerFocusedColumn = "onOverflow", defaultContainerPrimarySpan = 1,
+    edgeGaps = true, fitToVisibleContainerCount = false, infiniteLoop = false,
     containerPrimarySpanPresets = { 1/3, 0.5, 2/3 }, resizeStepPercent = 5,
-    singleWindowFit = "100000x100000", visibleContainerCount = 2,
+    singleWindowFit = "100000x100000", visibleContainerCount = 1,
   },
   overview = {
     enabled = true, invertScrollDirection = false, matchFocusBorder = true, mouseScrollSpeed = 1, zoom = 0.9,
@@ -58,7 +59,7 @@ return {
   -- OmniWM supplies bar.layout only while showLayout is enabled.
   statusBar = { showLayout = true, showAppNames = false, showIcon = true, showWorkspaceName = false, useWorkspaceId = false },
   workspaceBar = {
-    enabled = true, fullWidth = true, hideEmptyWorkspaces = true, hoverPreviewsEnabled = false,
+    enabled = true, fullWidth = true, hideEmptyWorkspaces = true, hideInNativeFullscreen = true, hoverPreviewsEnabled = false,
     position = "overlappingMenuBar", reserveLayoutSpace = true,
   },
   windowSwitcher = {
