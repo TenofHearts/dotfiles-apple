@@ -8,10 +8,6 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 GHOSTTY_DIR = "Library/Application Support/com.mitchellh.ghostty"
-LEGACY_TTY_LINKS = {
-    f"{GHOSTTY_DIR}/config.ghostty": ("config/ghostty/config.ghostty", "tty.ghostty"),
-    ".config/kitty/kitty.conf": ("config/kitty/kitty.conf", "tty.conf"),
-}
 FILES = {
     ".config/freerdp/sdl-freerdp.json": "config/freerdp/sdl-freerdp.json",
     ".config/freerdp/connection.rdp.example": "config/freerdp/connection.rdp.example",
@@ -22,7 +18,10 @@ FILES = {
     ".config/sketchybar": "config/sketchybar",
     ".config/aerospace/aerospace.toml": "config/aerospace/aerospace.toml",
     ".config/aerospace/help.html": "config/aerospace/help.html",
-    ".config/omniwm/settings.toml": "config/omniwm/settings.toml",
+    ".config/omniwm/sketchybar-gaps.luau": "config/omniwm/sketchybar-gaps.luau",
+    ".config/omniwm/settings.luau": "config/omniwm/settings.luau",
+    ".config/omniwm/gaps.luau": "config/omniwm/gaps.luau",
+    ".config/omniwm/init.luau": "config/omniwm/init.luau",
     ".config/omniwm/help.html": "config/omniwm/help.html",
     ".config/wm/wm.sh": "scripts/wm.sh",
     ".config/wm/wm-mode.py": "scripts/wm-mode.py",
@@ -57,14 +56,8 @@ def exists(path):
     return os.path.lexists(path)
 
 
-def linked(dest, source, *, direct=False):
-    if not dest.is_symlink():
-        return False
-    if direct:
-        # Identify the link itself, even when the wrapper has already been deleted.
-        target = dest.parent / os.readlink(dest)
-        return target.parent.resolve() / target.name == source
-    return dest.resolve() == source.resolve()
+def linked(dest, source):
+    return dest.is_symlink() and dest.resolve() == source.resolve()
 
 
 def app_for_source(source):
@@ -88,54 +81,35 @@ def selected_files(only=None):
 
 def install(home, dry_run, files=None, force=False):
     files = FILES if files is None else files
-    skhd = home / ".config/skhd"
-    migrate_skhd = force and skhd.is_symlink() and any(name.startswith(".config/skhd/") for name in files)
-    if migrate_skhd and skhd.resolve() not in {
-        ROOT / "config/skhd", ROOT / "config/aerospace", ROOT / "config/omniwm"
-    }:
-        raise RuntimeError(f"Symlinked parent needs manual review: {skhd}")
     pending = []
-    obsolete = []
     for name, src in files.items():
         dest, source = home / name, ROOT / src
-        migrating = migrate_skhd and name.startswith(".config/skhd/")
-        # An existing skhd directory link owns all its children until forced migration.
-        if skhd.is_symlink() and name.startswith(".config/skhd/") and not migrating:
-            print(f"Skip existing parent link: {skhd}")
-            continue
-        legacy = LEGACY_TTY_LINKS.get(name)
-        if legacy and linked(dest, ROOT / legacy[0], direct=True):
-            migrating = True
-        if migrating or not linked(dest, source, direct=bool(legacy)):
-            if exists(dest) and not migrating and not force:
+        if not linked(dest, source):
+            if exists(dest) and not force:
                 print(f"Skip existing configuration: {dest} (use --force to replace)")
                 continue
             pending.append((dest, source))
-        if legacy:
-            alias = dest.with_name(legacy[1])
-            if linked(alias, source, direct=True):
-                obsolete.append(alias)
     # Never follow a parent directory link into an unrelated checkout.
     for dest, source in pending:
         if not source.exists():
-            shared = source.with_name(source.stem + ".shared.toml")
-            if not (dry_run and source.suffix == ".toml" and shared.is_file()):
+            # install.sh seeds these before linking, but a dry run never generates files.
+            generated = source.relative_to(ROOT).as_posix() in {
+                "config/aerospace/aerospace.toml", "config/omniwm/settings.luau",
+                "config/omniwm/sketchybar-gaps.luau",
+            }
+            if not (dry_run and generated):
                 raise RuntimeError(f"Missing source: {source}")
-    for dest in [dest for dest, _ in pending] + obsolete:
+    for dest, _ in pending:
         for parent in dest.parents:
             if parent == home:
                 break
-            if parent.is_symlink() and not (migrate_skhd and parent == skhd):
+            if parent.is_symlink():
                 raise RuntimeError(f"Symlinked parent needs manual review: {parent}")
-    if not pending and not obsolete:
+    if not pending:
         print("No configuration links to install.")
         return
-    if migrate_skhd:
-        print(f"Replace {skhd} with individual file links")
     for dest, source in pending:
         print(f"{'Replace and link' if exists(dest) else 'Link'} {dest} -> {source}")
-    for dest in obsolete:
-        print(f"Remove obsolete link: {dest}")
     if dry_run:
         return
     # Retain Karabiner assets and automatic backups through directory linking.
@@ -149,9 +123,6 @@ def install(home, dry_run, files=None, force=False):
                 if dest.exists():
                     raise RuntimeError(f"Refusing to merge Karabiner runtime data: {dest}")
                 shutil.copytree(source, dest, symlinks=True)
-    if migrate_skhd:
-        skhd.unlink()
-        skhd.mkdir()
     for dest, source in pending:
         dest.parent.mkdir(parents=True, exist_ok=True)
         if dest.is_symlink():
@@ -161,8 +132,6 @@ def install(home, dry_run, files=None, force=False):
         elif exists(dest):
             dest.unlink()
         dest.symlink_to(os.path.relpath(source, dest.parent.resolve()), target_is_directory=source.is_dir())
-    for dest in obsolete:
-        dest.unlink()
     if ".config/karabiner" in files:
         print("Restart Karabiner.")
     if any(name.startswith("Library/Rime/") for name in files):
@@ -173,7 +142,7 @@ def status(home, files=None):
     files = FILES if files is None else files
     bad = False
     for name, source in files.items():
-        ok = linked(home / name, ROOT / source, direct=name in LEGACY_TTY_LINKS)
+        ok = linked(home / name, ROOT / source)
         print(f"{'OK' if ok else 'MISSING/CHANGED'} {home / name}")
         bad |= not ok
     return int(bad)

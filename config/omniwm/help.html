@@ -25,7 +25,7 @@
     <h1>OmniWM shortcuts</h1>
     <p class="shared"><kbd>Left Option + H / J / K / L</kbd> focuses windows across displays; <kbd>Left Option + 1–9</kbd> switches workspaces. <kbd>Left Option + M</kbd> minimizes; <kbd>Left Option + Q</kbd> closes the focused window. All work in every mode while management is active.</p>
     <p class="shared">Left Option means the modifier received after Karabiner remapping; your left physical Command key currently sends Left Option. Release modifiers after entering a mode before pressing plain keys.</p>
-    <p class="shared"><kbd>Left Option + Escape</kbd> always resets to Main, including with Shift held.</p>
+    <p class="shared"><kbd>Left Option + Escape</kbd> always resets to Main, including with Shift held. SketchyBar shows the active OmniWM mode. Unbound keys pass through to the frontmost app.</p>
   </header>
   <nav aria-label="Modes">
     <a href="#main">Main</a><a href="#command">Command</a><a href="#move">Move</a><a href="#adjust">Adjust</a><a href="#admin">Admin</a><a href="#effects">Effects</a>
@@ -67,6 +67,7 @@
       <table><thead><tr><th scope="col">Key</th><th scope="col">Action</th></tr></thead><tbody>
         <tr><td><kbd>H / L</kbd></td><td>Shrink / grow width: native 10% split step in Dwindle, 5% in Niri.</td></tr>
         <tr><td><kbd>J / K</kbd></td><td>Grow / shrink height: native 10% split step in Dwindle, 5% in Niri.</td></tr>
+        <tr><td><kbd>Shift + H / J / K / L</kbd></td><td>In Niri, resize in the same directions between 25%, 33%, 50%, and 100%. Stop at either end.</td></tr>
         <tr><td><kbd>T</kbd></td><td>Set tiled. Use F again to exit fullscreen.</td></tr>
         <tr><td><kbd>W</kbd></td><td>Toggle floating / tiling; stay in Adjust.</td></tr>
         <tr><td><kbd>F</kbd></td><td>Toggle fullscreen without outer margins.</td></tr>
@@ -79,7 +80,7 @@
       <h2 id="admin-title">Admin</h2>
       <p class="activation">Activate: <kbd>Left Option + Shift + ; → A</kbd></p>
       <table><thead><tr><th scope="col">Key</th><th scope="col">Action</th></tr></thead><tbody>
-        <tr><td><kbd>R</kbd></td><td>Apply shared and local screen settings, reload skhd bindings, and exit Admin.</td></tr>
+        <tr><td><kbd>R</kbd></td><td>Return to Main and reload SketchyBar.</td></tr>
         <tr><td><kbd>P</kbd></td><td>Return to Main and quit OmniWM, leaving window management stopped.</td></tr>
       </tbody></table>
       <p class="detail">Resume by launching OmniWM or running scripts/wm-service.sh start.</p>
@@ -89,10 +90,10 @@
       <h2 id="effects-title">Effects &amp; gestures</h2>
       <p class="activation">Keyboard shortcuts below start in Main. Option is received after Karabiner remapping.</p>
       <table><thead><tr><th scope="col">Input</th><th scope="col">Action</th></tr></thead><tbody>
-        <tr><td><kbd>Option + `</kbd></td><td>Toggle the sliding glass Quake terminal.</td></tr>
+        <tr><td><kbd>Left Option + `</kbd></td><td>Toggle the sliding Quake terminal when enabled.</td></tr>
         <tr><td>Three fingers ↑ / ↓</td><td>Swipe between workspaces with animated settling.</td></tr>
         <tr><td>Three fingers ← / →</td><td>Momentum-scroll Niri columns (when using Niri).</td></tr>
-        <tr><td>Option + drag / right-drag</td><td>Swap tiled windows / resize.</td></tr>
+        <tr><td>Four-finger Overview gesture</td><td>Open the native window overview.</td></tr>
       </tbody></table>
       <p class="detail">Workspace swipes and Niri scrolling animate; keyboard workspace switches are immediate. The bar’s app icons show the workspace layout. Hover for window titles; use +N to view additional windows.</p>
     </section>

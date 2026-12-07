@@ -15,14 +15,13 @@ case "$backend" in aerospace|omniwm) ;; *) echo "Unknown backend: $backend" >&2;
 app_name() { if [[ "$1" == aerospace ]]; then echo AeroSpace; else echo OmniWM; fi; }
 stop_stream() {
   local pid executable
-  # Include legacy helper paths, whose detached processes may have no PID file.
   while read -r pid; do
     [[ "$pid" =~ ^[0-9]+$ ]] || continue
     executable=$(ps -p "$pid" -o comm=) || continue
     if [[ "${executable##*/}" == lua ]]; then
       kill -TERM "$pid" 2>/dev/null || true
     fi
-  done < <(pgrep -u "$(id -u)" -f "/plugins/$1(/stream|-stream)\.lua[[:space:]]+listen([[:space:]]|$)" || true)
+  done < <(pgrep -u "$(id -u)" -f "/plugins/$1/stream\.lua[[:space:]]+listen([[:space:]]|$)" || true)
 }
 stop() {
   local app
@@ -45,7 +44,7 @@ check() {
   if [[ ! -d "/Applications/$app.app" && ! -d "$HOME/Applications/$app.app" ]]; then
     echo "Install $app first with Homebrew or in /Applications." >&2; return 1
   fi
-  [[ -f "$config/$1/$(if [[ "$1" == aerospace ]]; then echo aerospace.toml; else echo settings.toml; fi)" ]] || {
+  [[ -f "$config/$1/$(if [[ "$1" == aerospace ]]; then echo aerospace.toml; else echo settings.luau; fi)" ]] || {
     echo 'Link the configuration first: ./install.sh' >&2; return 1;
   }
 }
@@ -55,11 +54,14 @@ start() {
   local other=aerospace
   [[ "$1" != aerospace ]] || other=omniwm
   stop "$other" || return
+  if [[ "$1" == omniwm ]] && command -v skhd >/dev/null 2>&1 && pgrep -x skhd >/dev/null; then
+    "$ROOT/scripts/skhd-service.sh" stop
+  fi
   open -a "$(app_name "$1")"
 }
 refresh() {
   "$config/wm/wm.sh" mode main
-  if pgrep -x skhd >/dev/null; then skhd --reload; fi
+  if [[ $(cat "$config/wm/backend") == aerospace ]] && pgrep -x skhd >/dev/null; then skhd --reload; fi
   if pgrep -x sketchybar >/dev/null; then sketchybar --reload; fi
 }
 case "$action" in

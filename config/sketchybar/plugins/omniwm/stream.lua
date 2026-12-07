@@ -32,11 +32,7 @@ local function forward(event, replay)
   -- their timestamps differ. The controller queries authoritative workspaces.
   if replay then return end
   -- Focus updates must not run workspace queries or JXA display measurements.
-  if event.channel == 'focus' then
-    local workspace = payload.window and payload.window.workspace
-    if workspace then sbar.trigger('omniwm_event', {EVENT='focus', WORKSPACE=workspace.rawName}) end
-    return
-  end
+  if event.channel == 'focus' then return end
   local fingerprint = state_api.event_key(event)
   if not replay and fingerprint and fingerprints[event.channel] == fingerprint then return end
   fingerprints[event.channel] = fingerprint

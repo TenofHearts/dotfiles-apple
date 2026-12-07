@@ -47,7 +47,7 @@ if [[ $dry_run == 0 ]]; then
     nvim|tmux|freerdp) git -C "$ROOT" submodule update --init --recursive -- "config/$only" ;;
   esac
   case "$only" in
-    ""|wm|skhd) lua "$ROOT/scripts/wm-config.lua" all ;;
+    "") lua "$ROOT/scripts/wm-config.lua" all ;;
     aerospace|omniwm) lua "$ROOT/scripts/wm-config.lua" "$only" ;;
   esac
 fi

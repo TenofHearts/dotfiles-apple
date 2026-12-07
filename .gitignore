@@ -4,10 +4,9 @@ __pycache__/
 config/karabiner/automatic_backups/
 config/karabiner/assets/
 config/karabiner/*.local.*
-config/omniwm/monitors.local.toml
-config/omniwm/monitors.local.toml.*
-config/omniwm/settings.toml
-config/omniwm/settings.toml.*
+config/omniwm/monitors.local.luau*
+config/omniwm/settings.luau*
+config/omniwm/sketchybar-gaps.luau*
 config/aerospace/monitors.local.toml
 config/aerospace/monitors.local.toml.*
 config/aerospace/aerospace.toml

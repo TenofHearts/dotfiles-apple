@@ -1,4 +1,3 @@
-# Migrated from TenofHearts/dotfiles-win, commit 92d8fcf.
 # Linked to ~/.config/aerospace/aerospace.toml.
 config-version = 2
 start-at-login = false
@@ -28,7 +27,7 @@ outer.right = 8
 outer.top = 8
 outer.bottom = 8
 
-# Browser picture-in-picture windows float; Windows process/class rules do not apply.
+# Browser picture-in-picture windows float.
 
 # Call windows should keep their own size rather than participate in tiling.
 [[on-window-detected]]

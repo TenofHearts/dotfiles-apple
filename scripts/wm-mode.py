@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Publish skhd mode callbacks in event order, even when children run late."""
+"""Publish native OmniWM and skhd mode callbacks in launch order."""
 
 import ctypes
 import fcntl
@@ -13,7 +13,7 @@ import sys
 
 def process_order(pid):
     # Darwin PROC_PIDTBSDINFO: the final fields are the kernel fork timestamp.
-    # Use the shell forked by skhd, not the eventual callback execution time.
+    # Use the shell launched by the hotkey system, not the eventual execution time.
     info = ctypes.create_string_buffer(136)
     libproc = ctypes.CDLL("/usr/lib/libproc.dylib", use_errno=True)
     if libproc.proc_pidinfo(pid, 3, 0, info, len(info)) != len(info):

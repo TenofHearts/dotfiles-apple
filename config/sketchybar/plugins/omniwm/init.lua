@@ -40,7 +40,6 @@ local function add(workspace)
     background={drawing=true, height=22, color=theme.workspace, corner_radius=11}})
   item:subscribe('mouse.clicked', function()
     generation = generation + 1
-    highlight(workspace)
     sbar.exec(require('plugins.omniwm.state').cli .. ' workspace focus-name ' .. util.quote(workspace), function(_, code)
       if code ~= 0 then schedule() end
     end)
@@ -78,6 +77,8 @@ refresh = function()
   if refreshing then pending = true; return end
   refreshing, pending = true, false
   local version, results, remaining, failed = generation, {}, 2, false
+  local windows = require('plugins.omniwm.windows')
+  local focus_revision = windows.focus_revision()
   local function received(key, result, code)
     results[key] = result
     if code ~= 0 then failed = true end
@@ -116,7 +117,7 @@ refresh = function()
       if not active_displays[display] then sbar.remove(item); layouts[display] = nil end
     end
     if #added_layouts > 0 then util.move_before(added_layouts, 'omniwm.mode') end
-    require('plugins.omniwm.windows').set_workspaces(rows)
+    windows.set_workspaces(rows, focus_revision)
     -- Keep workspaces together before the window title in OmniWM's order.
     -- Reorder only permutes existing slots, so move items in one CLI batch.
     local order = {}
@@ -185,16 +186,12 @@ function M.setup()
       refresh_mode() -- Read authoritative state; callback notifications may arrive late.
       return
     end
-    -- A focused window can belong to the workspace being left, and replayed
-    -- focus snapshots can be older than the active-workspace snapshot.
-    if env.EVENT == 'focus' then return end
     if env.EVENT == 'display-changed' then
       if settling then settle(); return end
       invalidate_screens()
     end
     if not settling and env.WORKSPACE and env.WORKSPACE ~= '' then highlight(env.WORKSPACE) end
     generation = generation + 1
-    if env.EVENT == 'workspace-requested' then return end
     schedule()
   end)
   controller:subscribe({'forced', 'routine', 'system_woke', 'display_change'}, function(env)

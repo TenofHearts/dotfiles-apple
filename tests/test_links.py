@@ -218,31 +218,11 @@ class LinkTests(unittest.TestCase):
         self.assertEqual((skhd / "wm").resolve(), links.ROOT / "config/omniwm/skhdrc")
         self.assertEqual((skhd / "apps").resolve(), links.ROOT / "config/skhd/apps")
 
-    def test_old_skhd_directory_links_migrate_without_changing_sources(self):
-        for backend in ("skhd", "omniwm"):
-            with self.subTest(backend=backend):
-                home = self.home / backend
-                config = home / ".config"
-                config.mkdir(parents=True)
-                original = links.ROOT / "config" / backend
-                (config / "skhd").symlink_to(original, target_is_directory=True)
-                links.install(home, False)
-                self.assertTrue((config / "skhd").is_symlink())
-                links.install(home, False, force=True)
-                self.assertFalse((config / "skhd").is_symlink())
-                self.assertTrue((config / "skhd/skhdrc").is_file())
-                self.assertEqual(links.status(home), 0)
-                links.install(home, False)
-                self.assertFalse((home / ".local").exists())
-                self.assertFalse((config / "skhd").is_symlink())
-                self.assertTrue(original.is_dir())
-                self.assertFalse(original.is_symlink())
-
     def test_reinstall_preserves_unmanaged_skhd_files(self):
         skhd = self.home / ".config/skhd"
         skhd.parent.mkdir()
-        skhd.symlink_to(links.ROOT / "config/omniwm", target_is_directory=True)
-        links.install(self.home, False, force=True)
+        skhd.mkdir()
+        links.install(self.home, False)
         local = skhd / "local-shortcuts"
         local.write_text("keep this file\n")
         links.install(self.home, False)
