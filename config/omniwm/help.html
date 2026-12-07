@@ -25,7 +25,7 @@
     <h1>OmniWM shortcuts</h1>
     <p class="shared"><kbd>Left Option + H / J / K / L</kbd> focuses windows across displays; <kbd>Left Option + 1–9</kbd> switches workspaces. <kbd>Left Option + M</kbd> minimizes; <kbd>Left Option + Q</kbd> closes the focused window. All work in every mode while management is active.</p>
     <p class="shared">Left Option means the modifier received after Karabiner remapping; your left physical Command key currently sends Left Option. Release modifiers after entering a mode before pressing plain keys.</p>
-    <p class="shared"><kbd>Left Option + Escape</kbd> always resets to Main, including with Shift held. SketchyBar shows the active OmniWM mode. Unbound keys pass through to the frontmost app.</p>
+    <p class="shared"><kbd>Left Option + Escape</kbd> always resets to Main, including with Shift held. OmniBar shows the active OmniWM mode. Unbound keys pass through to the frontmost app.</p>
   </header>
   <nav aria-label="Modes">
     <a href="#main">Main</a><a href="#command">Command</a><a href="#move">Move</a><a href="#adjust">Adjust</a><a href="#admin">Admin</a><a href="#effects">Effects</a>
@@ -80,7 +80,7 @@
       <h2 id="admin-title">Admin</h2>
       <p class="activation">Activate: <kbd>Left Option + Shift + ; → A</kbd></p>
       <table><thead><tr><th scope="col">Key</th><th scope="col">Action</th></tr></thead><tbody>
-        <tr><td><kbd>R</kbd></td><td>Return to Main and reload SketchyBar.</td></tr>
+        <tr><td><kbd>R</kbd></td><td>Return to Main and reload the default OmniBar profile.</td></tr>
         <tr><td><kbd>P</kbd></td><td>Return to Main and quit OmniWM, leaving window management stopped.</td></tr>
       </tbody></table>
       <p class="detail">Resume by launching OmniWM or running scripts/wm-service.sh start.</p>
@@ -95,7 +95,7 @@
         <tr><td>Three fingers ← / →</td><td>Momentum-scroll Niri columns (when using Niri).</td></tr>
         <tr><td>Four-finger Overview gesture</td><td>Open the native window overview.</td></tr>
       </tbody></table>
-      <p class="detail">Workspace swipes and Niri scrolling animate; keyboard workspace switches are immediate. The bar’s app icons show the workspace layout. Hover for window titles; use +N to view additional windows.</p>
+      <p class="detail">Workspace swipes and Niri scrolling animate; keyboard workspace switches are immediate. OmniBar shows the workspace layout and active mode.</p>
     </section>
   </div>
 </main>

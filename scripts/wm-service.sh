@@ -54,15 +54,17 @@ start() {
   local other=aerospace
   [[ "$1" != aerospace ]] || other=omniwm
   stop "$other" || return
-  if [[ "$1" == omniwm ]] && command -v skhd >/dev/null 2>&1 && pgrep -x skhd >/dev/null; then
-    "$ROOT/scripts/skhd-service.sh" stop
+  if [[ "$1" == omniwm ]]; then
+    if pgrep -x skhd >/dev/null; then "$ROOT/scripts/skhd-service.sh" stop; fi
+    if pgrep -x sketchybar >/dev/null; then brew services stop sketchybar; fi
   fi
   open -a "$(app_name "$1")"
-}
-refresh() {
-  "$config/wm/wm.sh" mode main
-  if [[ $(cat "$config/wm/backend") == aerospace ]] && pgrep -x skhd >/dev/null; then skhd --reload; fi
-  if pgrep -x sketchybar >/dev/null; then sketchybar --reload; fi
+  if [[ "$1" == aerospace ]]; then
+    if pgrep -x sketchybar >/dev/null; then sketchybar --reload
+    else brew services start sketchybar; fi
+    if pgrep -x skhd >/dev/null; then skhd --reload
+    elif command -v skhd >/dev/null 2>&1; then "$ROOT/scripts/skhd-service.sh" start; fi
+  fi
 }
 case "$action" in
   start) start "$backend" ;;
@@ -77,10 +79,8 @@ case "$action" in
       stop "$target"
       python3 "$ROOT/scripts/links.py" select-wm --wm "$backend"
       start "$backend"
-      refresh
       exit 1
     fi
-    refresh
     echo "Selected $target. Complete its macOS permissions if prompted."
     ;;
 esac

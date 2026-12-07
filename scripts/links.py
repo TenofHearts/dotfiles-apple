@@ -18,13 +18,14 @@ FILES = {
     ".config/sketchybar": "config/sketchybar",
     ".config/aerospace/aerospace.toml": "config/aerospace/aerospace.toml",
     ".config/aerospace/help.html": "config/aerospace/help.html",
-    ".config/omniwm/sketchybar-gaps.luau": "config/omniwm/sketchybar-gaps.luau",
     ".config/omniwm/settings.luau": "config/omniwm/settings.luau",
-    ".config/omniwm/gaps.luau": "config/omniwm/gaps.luau",
+    ".config/omniwm/shell/default/lib/look.luau": "config/omniwm/shell/lib/look.luau",
+    ".config/omniwm/shell/default/shell.luau": "config/omniwm/shell/shell.luau",
+    ".config/omniwm/shell/default/widgets/wm-mode": "config/omniwm/shell/widgets/wm-mode",
+    ".config/omniwm/shell/default/widgets/wm-layout": "config/omniwm/shell/widgets/wm-layout",
     ".config/omniwm/init.luau": "config/omniwm/init.luau",
     ".config/omniwm/help.html": "config/omniwm/help.html",
     ".config/wm/wm.sh": "scripts/wm.sh",
-    ".config/wm/wm-mode.py": "scripts/wm-mode.py",
     ".config/wm/wm-window.py": "scripts/wm-window.py",
     ".config/wm/wm-config.lua": "scripts/wm-config.lua",
     ".config/wm/backend": "config/wm/aerospace",
@@ -95,7 +96,6 @@ def install(home, dry_run, files=None, force=False):
             # install.sh seeds these before linking, but a dry run never generates files.
             generated = source.relative_to(ROOT).as_posix() in {
                 "config/aerospace/aerospace.toml", "config/omniwm/settings.luau",
-                "config/omniwm/sketchybar-gaps.luau",
             }
             if not (dry_run and generated):
                 raise RuntimeError(f"Missing source: {source}")

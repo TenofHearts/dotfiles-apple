@@ -8,8 +8,6 @@ local adjust = wm.keymap.mode("adjust")
 local admin = wm.keymap.mode("admin")
 local main = cmd.exitKeyboardMode()
 
--- Flex launches argv directly. Preserve the originating child's PID across exec
--- so wm-mode.py can reject an older notification that completes out of order.
 local function helper(...)
     return { "/bin/sh", "-c", 'exec "${XDG_CONFIG_HOME:-$HOME/.config}/wm/wm.sh" "$@"', "wm.sh", ... }
 end
@@ -17,11 +15,12 @@ end
 local activeMode = "normal"
 wm.on("keybinds.submap", function(event)
     activeMode = event.name
-    wm.launch(helper("mode", activeMode == "normal" and "main" or activeMode))
+    wm.dispatch("shell", "set", "mode", activeMode == "normal" and "main" or activeMode)
 end)
 wm.on("config.reloaded", function()
     -- A fresh Flex generation has no active named mode, including after a crash.
-    wm.launch(helper("mode", "main"))
+    activeMode = "normal"
+    wm.dispatch("shell", "set", "mode", "main")
 end)
 
 bind("Left Option+Shift+Semicolon", function()
@@ -130,7 +129,7 @@ bind("Space", cmd.toggleWorkspaceLayout(), { mode = "adjust" })
 
 bind("R", function()
     wm.dispatch(main)
-    wm.launch(helper("reload"))
+    wm.dispatch("shell", "profile", "default")
 end, { mode = "admin" })
 bind("P", function()
     wm.dispatch(main)

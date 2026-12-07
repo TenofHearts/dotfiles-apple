@@ -2,7 +2,7 @@ local sbar = require('sketchybar')
 local theme = require('plugins.theme')
 local util = require('plugins.util')
 local spacing = require('plugins.spacing')
-local badge = require('plugins.wm.badge')
+local badge = require('plugins.aerospace.badge')
 local M = {}
 local items, layouts, rows, occupied = {}, {}, {}, {}
 local mode, controller

@@ -31,7 +31,7 @@ return {
     crossesMonitorAtEdge = true, followsMouse = false, followsWindowToMonitor = true, lockModifier = "off",
     moveCrossesMonitorAtEdge = true, moveMouseToFocusedWindow = false, raiseOnMouseFocus = false,
   },
-  gaps = { fullscreenUsesOuterGaps = false, size = 4, outer = { bottom = 8, left = 8, right = 8, top = 41 } },
+  gaps = { fullscreenUsesOuterGaps = false, size = 4, outer = { bottom = 8, left = 8, right = 8, top = 8 } },
   gestures = {
     fingerCount = 3, invertDirection = true, overviewGestureEnabled = true, overviewGestureFingerCount = 4,
     scrollEnabled = true, scrollModifierKey = "optionShift", scrollSensitivity = 5, trackpadScrollStyle = "momentum",
@@ -55,9 +55,12 @@ return {
     },
   },
   quakeTerminal = { enabled = false },
-  statusBar = { showAppNames = false, showIcon = true, showWorkspaceName = false, useWorkspaceId = false },
-  -- SketchyBar owns the bar and measures the top clearance per display.
-  workspaceBar = { enabled = false },
+  -- OmniWM supplies bar.layout only while showLayout is enabled.
+  statusBar = { showLayout = true, showAppNames = false, showIcon = true, showWorkspaceName = false, useWorkspaceId = false },
+  workspaceBar = {
+    enabled = true, fullWidth = true, hideEmptyWorkspaces = true, hoverPreviewsEnabled = false,
+    position = "overlappingMenuBar", reserveLayoutSpace = true,
+  },
   windowSwitcher = {
     enabled = true, commandTab = "allWorkspaces", optionTab = "visibleWorkspaces",
     order = "lastUsed", scope = "allWorkspaces", showFooter = false,

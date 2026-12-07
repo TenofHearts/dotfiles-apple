@@ -27,7 +27,4 @@ if [[ "$action" != stop && "$backend" == omniwm ]]; then
   if pgrep -x skhd >/dev/null; then exec skhd --stop-service; fi
   exit 0
 fi
-if [[ "$action" != stop && -x "$config/wm/wm.sh" && $backend == aerospace ]]; then
-  "$config/wm/wm.sh" mode main
-fi
 exec skhd "--${action}-service"

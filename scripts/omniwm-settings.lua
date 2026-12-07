@@ -18,10 +18,6 @@ local function settings_table(source, name)
   return value
 end
 
--- Keep the settings table literal so changing a preference in OmniWM edits that
--- field in place. Only the measured gap list is a formula in the Settings UI.
-local measured_gaps = 'local withSketchyBarGaps = require("./gaps")\n\n'
-
 local keywords = {}
 for word in ('and break do else elseif end false for function if in local nil not or repeat return then true until while continue'):gmatch('%S+') do
   keywords[word] = true
@@ -32,7 +28,7 @@ local function field_name(key)
   return ('[%q]'):format(key)
 end
 
-local function literal(value, indent, measure)
+local function literal(value, indent)
   local kind = type(value)
   if kind == 'string' then return ('%q'):format(value) end
   if kind == 'boolean' then return tostring(value) end
@@ -51,7 +47,6 @@ local function literal(value, indent, measure)
   for i, key in ipairs(keys) do
     local entry = literal(value[key], nested)
     if type(key) == 'string' then
-      if measure and key == 'monitorGapOverrides' then entry = 'withSketchyBarGaps(' .. entry .. ')' end
       entry = field_name(key) .. ' = ' .. entry
     else
       assert(key == i, 'Expected a contiguous list of settings')
@@ -63,9 +58,8 @@ local function literal(value, indent, measure)
 end
 
 local function runtime_source(settings)
-  settings.monitorGapOverrides = settings.monitorGapOverrides or {}
   return '-- Seeded from shared/local settings. OmniWM saves GUI and CLI edits here.\n'
-    .. measured_gaps .. 'return ' .. literal(settings, '', true) .. '\n'
+    .. 'return ' .. literal(settings, '') .. '\n'
 end
 
 local function apply_overlay(settings, overlay)
@@ -96,8 +90,7 @@ function M.compose(shared, local_settings)
 end
 
 function M.generate(files, directory, rebuild)
-  local shared, local_path, runtime, measured = files.paths('omniwm', directory)
-  files.write(measured, '-- Written by SketchyBar from current display measurements.\nreturn {}\n', true)
+  local shared, local_path, runtime = files.paths('omniwm', directory)
   if exists(runtime) and not rebuild then return runtime, false end
   local source
   if exists(local_path) then source = files.read(local_path)

@@ -23,8 +23,8 @@ inner.horizontal = 4
 inner.vertical = 4
 outer.left = 8
 outer.right = 8
-# Keep an 8-point gap below macOS's usable screen area.
-outer.top = 8
+# SketchyBar measures per-display clearance; reserve a safe fallback until then.
+outer.top = 40
 outer.bottom = 8
 
 # Browser picture-in-picture windows float.

@@ -2,9 +2,67 @@ local M = {}
 local uv = require('luv')
 local source = assert(uv.fs_realpath(debug.getinfo(1, 'S').source:sub(2)))
 local root = assert(source:match('^(.*)/scripts/wm%-settings.lua$'))
-local files = dofile(root .. '/config/sketchybar/plugins/wm/config.lua')
 local omniwm = dofile(root .. '/scripts/omniwm-settings.lua')
-M.paths, M.read, M.write = files.paths, files.read, files.write
+function M.read(path)
+  local file = assert(io.open(path, 'r'))
+  local content = file:read('*a'); file:close(); return content
+end
+function M.write(path, content, only_if_missing)
+  local file = io.open(path, 'r')
+  if file then
+    local previous = file:read('*a'); file:close()
+    if only_if_missing or previous == content then return false end
+  end
+  local fd, temporary = uv.fs_mkstemp(path .. '.tmp-XXXXXX')
+  assert(fd, temporary)
+  local ok, err = pcall(function()
+    assert(uv.fs_write(fd, content, 0) == #content, 'Incomplete write to ' .. path)
+    assert(uv.fs_fsync(fd))
+  end)
+  uv.fs_close(fd)
+  if not ok then uv.fs_unlink(temporary); error(err) end
+  if only_if_missing then
+    -- A concurrent generator or GUI save wins; never replace its newly created file.
+    local linked, message, code = uv.fs_link(temporary, path)
+    assert(uv.fs_unlink(temporary))
+    if code == 'EEXIST' then return false end
+    assert(linked, message)
+  else
+    local renamed, message = uv.fs_rename(temporary, path)
+    if not renamed then uv.fs_unlink(temporary); error(message) end
+  end
+  return true
+end
+function M.paths(backend, directory)
+  directory = directory or root .. '/config/' .. backend
+  if backend == 'omniwm' then
+    return directory .. '/settings.shared.luau', directory .. '/monitors.local.luau',
+      directory .. '/settings.luau'
+  end
+  assert(backend == 'aerospace', 'Unknown window manager')
+  return directory .. '/aerospace.shared.toml', directory .. '/monitors.local.toml', directory .. '/aerospace.toml'
+end
+function M.set_bar_gaps(specs)
+  local rows, seen, fallback = {}, {}, 8
+  for _, spec in ipairs(specs) do
+    local id, top = spec:match('^(%d+):(%d+)$')
+    id, top = tonumber(id), tonumber(top)
+    assert(id and id > 0 and top and top >= 8 and top <= 200, 'Invalid bar clearance: ' .. spec)
+    assert(not seen[id], 'Duplicate display ID')
+    seen[id] = true
+    rows[#rows+1] = {id=id, top=top}
+    fallback = math.max(fallback, top)
+  end
+  assert(#rows > 0, 'No display clearances')
+  table.sort(rows, function(a, b) return a.id < b.id end)
+  local values = {}
+  for _, row in ipairs(rows) do
+    values[#values+1] = ('{ monitor = { "%d" = %d } }'):format(row.id, row.top)
+  end
+  values[#values+1] = tostring(fallback)
+  local content = '# Measured by SketchyBar; do not edit.\nouter.top = [' .. table.concat(values, ', ') .. ']\n'
+  return M.write(root .. '/config/aerospace/sketchybar-gaps.local.toml', content)
+end
 function M.compose(backend, shared, local_settings)
   if backend == 'omniwm' then return omniwm.compose(shared, local_settings) end
   local header = '# Generated from the shared config and monitors.local.toml; edit those files.\n'
@@ -38,7 +96,14 @@ function M.generate(backend, directory, rebuild)
     defaults = defaults .. '"9" = ["secondary", "main"]\n'
     M.write(local_path, defaults, true)
   end
-  local changed = M.write(runtime, M.compose(backend, M.read(shared), M.read(local_path)))
+  local content = M.compose(backend, M.read(shared), M.read(local_path))
+  local measured = io.open((directory or root .. '/config/aerospace') .. '/sketchybar-gaps.local.toml', 'r')
+  if measured then
+    local gaps = measured:read('*a'); measured:close()
+    local top = assert(gaps:match('\n(outer%.top = [^\n]+)'), 'Invalid measured bar clearance')
+    content = content:gsub('outer%.top = [^\n]+', function() return top end, 1)
+  end
+  local changed = M.write(runtime, content)
   return runtime, changed
 end
 return M

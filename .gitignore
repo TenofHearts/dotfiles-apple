@@ -6,7 +6,6 @@ config/karabiner/assets/
 config/karabiner/*.local.*
 config/omniwm/monitors.local.luau*
 config/omniwm/settings.luau*
-config/omniwm/sketchybar-gaps.luau*
 config/aerospace/monitors.local.toml
 config/aerospace/monitors.local.toml.*
 config/aerospace/aerospace.toml
@@ -14,3 +13,4 @@ config/aerospace/aerospace.toml.*
 
 # Local-only submodule remotes
 .local-repos/
+config/aerospace/sketchybar-gaps.local.toml*
