@@ -1,13 +1,13 @@
--- OmniWM. wm-config seeds a private, GUI-editable settings.luau from this table.
+-- Shared OmniWM preferences, required by the local settings.luau entrypoint.
 return {
   general = {
     animationSpeed = 1, animationsEnabled = true, defaultLayoutType = "dwindle",
     hotkeysEnabled = true, hyperKeyModifiers = "Control+Option+Shift+Command",
-    ipcEnabled = true, preventSleepEnabled = false, systemHyperTrigger = "None", updateChecksEnabled = false,
+    ipcEnabled = true, preventSleepEnabled = false, systemHyperTrigger = "None", updateChecksEnabled = true,
   },
   appearance = { tabRailAppIcons = true },
   borders = {
-    enabled = true, width = 1,
+    enabled = false, width = 1,
     color = { red = 0.118, green = 0.4, blue = 0.961, alpha = 1 },
     darkColor = { red = 0.537, green = 0.706, blue = 0.98, alpha = 1 },
     glow = { enabled = true, opacity = 0.3, radius = 7 },
@@ -39,7 +39,7 @@ return {
     windowResizeFingerCount = 3, workspaceSwipeAxis = "vertical", workspaceSwipeEnabled = true, workspaceSwipeFingerCount = 3,
   },
   hiddenBar = { enabled = false },
-  mouseWarp = { enabled = false },
+  mouseWarp = { enabled = true },
   niri = {
     alwaysCenterSingleColumn = false, centerFocusedColumn = "onOverflow", defaultContainerPrimarySpan = 1,
     edgeGaps = true, fitToVisibleContainerCount = false, infiniteLoop = false,

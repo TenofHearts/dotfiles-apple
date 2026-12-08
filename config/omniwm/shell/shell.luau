@@ -1,9 +1,9 @@
 return {
     theme = "native",
-    leading = { "workspaces", "active-window", "wm-layout", "wm-mode" },
+    leading = { "app-menu", "workspaces", "wm-layout", "wm-mode" },
     center = {},
-    trailing = { "volume", "bluetooth", "wifi", "battery-details", "clock" },
-    priority = { "workspaces", "wm-mode", "wm-layout", "clock", "battery-details", "wifi", "volume", "active-window" },
+    trailing = { "control-center", "volume", "bluetooth", "wifi", "battery-details", "clock" },
+    priority = { "workspaces", "wm-mode", "wm-layout", "clock", "app-menu", "control-center", "battery-details", "wifi", "volume" },
     workspaceBar = {
         position = "overlappingMenuBar",
         fullWidth = true,

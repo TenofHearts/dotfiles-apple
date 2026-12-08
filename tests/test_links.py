@@ -43,6 +43,18 @@ class LinkTests(unittest.TestCase):
         links.install(self.home, True)
         self.assertEqual(list(self.home.iterdir()), [])
 
+    def test_omniwm_links_shared_module_beside_runtime(self):
+        files = links.selected_files("omniwm")
+        links.install(self.home, False, files)
+        directory = self.home / ".config/omniwm"
+        shared = directory / "settings.shared.luau"
+        runtime = directory / "settings.luau"
+        self.assertTrue(shared.is_symlink())
+        self.assertTrue(runtime.is_symlink())
+        self.assertEqual(shared.resolve(), links.ROOT / "config/omniwm/settings.shared.luau")
+        self.assertEqual(runtime.resolve().parent / "settings.shared.luau", shared.resolve())
+        self.assertEqual(links.status(self.home, files), 0)
+
     def test_codex_profile_replacement_preserves_local_state(self):
         codex = self.home / ".codex"
         codex.mkdir()

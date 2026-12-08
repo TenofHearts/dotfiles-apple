@@ -18,6 +18,7 @@ FILES = {
     ".config/sketchybar": "config/sketchybar",
     ".config/aerospace/aerospace.toml": "config/aerospace/aerospace.toml",
     ".config/aerospace/help.html": "config/aerospace/help.html",
+    ".config/omniwm/settings.shared.luau": "config/omniwm/settings.shared.luau",
     ".config/omniwm/settings.luau": "config/omniwm/settings.luau",
     ".config/omniwm/shell/default/lib/look.luau": "config/omniwm/shell/lib/look.luau",
     ".config/omniwm/shell/default/shell.luau": "config/omniwm/shell/shell.luau",

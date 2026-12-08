@@ -12,8 +12,17 @@ local function exists(path)
   return true
 end
 
-local function settings_table(source, name)
-  local value = assert(load(source, '@' .. name, 't', {}))()
+local function settings_table(source, name, shared)
+  -- OmniWM's AST writer adds this annotation to its otherwise literal settings.
+  source = source:gsub('(local%s+[%a_][%w_]*)%s*:%s*OmniWMSettings%s*=', '%1 =')
+  local environment = {}
+  if shared then
+    environment.require = function(path)
+      assert(path == './settings.shared.luau', 'Unsupported settings module: ' .. tostring(path))
+      return shared
+    end
+  end
+  local value = assert(load(source, '@' .. name, 't', environment))()
   assert(type(value) == 'table', name .. ' must return a table')
   return value
 end
@@ -57,9 +66,32 @@ local function literal(value, indent)
   return table.concat(lines, '\n')
 end
 
-local function runtime_source(settings)
-  return '-- Seeded from shared/local settings. OmniWM saves GUI and CLI edits here.\n'
-    .. 'return ' .. literal(settings, '') .. '\n'
+local function runtime_source(shared, settings)
+  local lines = {'--!strict', 'local shared = require("./settings.shared.luau")', '',
+    'local settings: OmniWMSettings = {', '  -- Shared preferences; edit settings.shared.luau.'}
+  local keys = {}
+  for key in pairs(shared) do
+    if key ~= 'workspaces' and not monitor_keys[key] then keys[#keys+1] = key end
+  end
+  table.sort(keys)
+  for _, key in ipairs(keys) do
+    local field = field_name(key)
+    local reference = field:sub(1, 1) == '[' and 'shared' .. field or 'shared.' .. field
+    lines[#lines+1] = '  ' .. field .. ' = ' .. reference .. ','
+  end
+  lines[#lines+1] = ''
+  lines[#lines+1] = '  -- Local screens, routing and workspace state; OmniWM edits these in place.'
+  keys = {'workspaces'}
+  for key in pairs(monitor_keys) do
+    if settings[key] ~= nil then keys[#keys+1] = key end
+  end
+  table.sort(keys)
+  for _, key in ipairs(keys) do
+    lines[#lines+1] = '  ' .. field_name(key) .. ' = ' .. literal(settings[key], '  ') .. ','
+  end
+  lines[#lines+1] = '}'
+  lines[#lines+1] = 'return settings'
+  return table.concat(lines, '\n') .. '\n'
 end
 
 local function apply_overlay(settings, overlay)
@@ -83,22 +115,49 @@ local function apply_overlay(settings, overlay)
   end
 end
 
-function M.compose(shared, local_settings)
-  local settings = settings_table(shared, 'settings.shared.luau')
+function M.compose(shared_source, local_settings, current_source)
+  local shared = settings_table(shared_source, 'settings.shared.luau')
+  local workspaces = {}
+  for index, workspace in ipairs(shared.workspaces) do
+    local row = {}
+    for key, value in pairs(workspace) do row[key] = value end
+    workspaces[index] = row
+  end
+  local settings = {workspaces = workspaces, routing = {arrangements = {}, mode = 'macOS'}}
+  for key in pairs(monitor_keys) do
+    if key ~= 'routing' and key ~= 'monitors' then settings[key] = {} end
+  end
   apply_overlay(settings, settings_table(local_settings, 'monitors.local.luau'))
-  return runtime_source(settings)
+  if current_source then
+    local current = settings_table(current_source, 'settings.luau', shared)
+    -- The GUI-edited runtime wins over an older monitors.local.luau seed,
+    -- including deliberately empty overrides and current workspace layouts.
+    for key in pairs(monitor_keys) do
+      if current[key] ~= nil then
+        assert(type(current[key]) == 'table', 'Invalid local setting: ' .. key)
+        settings[key] = current[key]
+      end
+    end
+    if current.workspaces ~= nil then
+      assert(type(current.workspaces) == 'table', 'Invalid local workspaces')
+      settings.workspaces = current.workspaces
+    end
+  end
+  return runtime_source(shared, settings)
 end
 
 function M.generate(files, directory, rebuild)
   local shared, local_path, runtime = files.paths('omniwm', directory)
-  if exists(runtime) and not rebuild then return runtime, false end
+  local already_seeded = exists(runtime)
+  if already_seeded and not rebuild then return runtime, false end
   local source
   if exists(local_path) then source = files.read(local_path)
   else
     source = '-- Machine-specific screen settings; ignored by Git.\nreturn '
       .. literal({workspaceMonitorAssignments = {['7'] = 'secondary', ['8'] = 'secondary', ['9'] = 'secondary'}}, '') .. '\n'
   end
-  local content = M.compose(files.read(shared), source)
+  local current = already_seeded and files.read(runtime) or nil
+  local content = M.compose(files.read(shared), source, current)
   files.write(local_path, source, true)
   return runtime, files.write(runtime, content, not rebuild)
 end
