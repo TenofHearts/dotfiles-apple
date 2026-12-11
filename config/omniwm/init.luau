@@ -60,6 +60,9 @@ end
 local minimize = wm.act.launch(helper("minimize"))
 bind("Left Option+M", minimize)
 bind("Left Option+Q", cmd.closeFocusedWindow())
+-- Bound here instead of settings.windowSwitcher.optionTab so appRules passThrough can yield Option+Tab.
+bind("Option+Tab", cmd.windowSwitcher("next", "visible-workspaces"))
+bind("Option+Shift+Tab", cmd.windowSwitcher("previous", "visible-workspaces"))
 local settings = require("./settings")
 if settings.quakeTerminal and settings.quakeTerminal.enabled then
     bind("Left Option+Grave", function()
