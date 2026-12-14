@@ -50,10 +50,11 @@ return {
     windowResizeFingerCount = 3, workspaceSwipeAxis = "vertical", workspaceSwipeEnabled = true, workspaceSwipeFingerCount = 3,
   },
   hiddenBar = { enabled = false },
+  island = { enabled = true },
   mouseWarp = { enabled = true },
   niri = {
     alwaysCenterSingleColumn = false, centerFocusedColumn = "onOverflow", defaultContainerPrimarySpan = 1,
-    edgeGaps = true, fitToVisibleContainerCount = false, infiniteLoop = false,
+    edgeGaps = true, edgePeekPercent = 1, fitToVisibleContainerCount = false, infiniteLoop = false,
     containerPrimarySpanPresets = { 1/3, 0.5, 2/3 }, resizeStepPercent = 5,
     singleWindowFit = "100000x100000", visibleContainerCount = 1,
   },

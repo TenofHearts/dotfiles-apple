@@ -121,7 +121,8 @@ class LinkTests(unittest.TestCase):
         result = subprocess.run(["python3", str(links.ROOT / "scripts/links.py"), "status",
                                  "--only", "codex", "--home", str(self.home)], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(len(result.stdout.splitlines()), 1)
+        self.assertEqual((self.home / ".codex/cx.py").resolve(), links.ROOT / "config/ai/codex/cx.py")
+        self.assertEqual(len(result.stdout.splitlines()), 2)
 
     def test_codex_installer_dry_run_and_invalid_selection_have_no_writes(self):
         bin_dir = self.home / "bin"

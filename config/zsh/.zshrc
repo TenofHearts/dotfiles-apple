@@ -51,8 +51,12 @@ alias la='ls -AlG'
 alias l='ls -CFG'
 alias cls='clear'
 
-# Load the shared Codex profile alongside machine-local settings.
-alias cx='codex --profile dotfiles'
+# Keep model choices and other Codex edits in the local config.
+unalias cx 2>/dev/null || true
+cx() {
+    command python3 "$HOME/.codex/cx.py" "$@"
+}
+
 alias oc='OPENCODE_CONFIG_CONTENT="$(cat ~/.config/opencode/dotfiles.config.json)" opencode --standalone'
 
 if (( $+commands[git] )); then
