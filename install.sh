@@ -47,8 +47,8 @@ if [[ $dry_run == 0 ]]; then
     nvim|tmux|freerdp) git -C "$ROOT" submodule update --init --recursive -- "config/$only" ;;
   esac
   case "$only" in
-    "") lua "$ROOT/scripts/wm-config.lua" all ;;
-    aerospace|omniwm) lua "$ROOT/scripts/wm-config.lua" "$only" ;;
+    "") lua "$ROOT/config/wm/scripts/wm-config.lua" all ;;
+    aerospace|omniwm) lua "$ROOT/config/wm/scripts/wm-config.lua" "$only" ;;
   esac
 fi
 exec python3 "$ROOT/scripts/links.py" install "$@"

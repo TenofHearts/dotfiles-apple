@@ -27,9 +27,8 @@ FILES = {
     ".config/omniwm/shell/default/widgets/wm-spacing": "config/omniwm/shell/widgets/wm-spacing",
     ".config/omniwm/init.luau": "config/omniwm/init.luau",
     ".config/omniwm/help.html": "config/omniwm/help.html",
-    ".config/wm/wm.sh": "scripts/wm.sh",
-    ".config/wm/wm-window.py": "scripts/wm-window.py",
-    ".config/wm/wm-config.lua": "scripts/wm-config.lua",
+    ".config/wm/wm.sh": "config/wm/scripts/wm.sh",
+    ".config/wm/wm-config.lua": "config/wm/scripts/wm-config.lua",
     ".config/wm/backend": "config/wm/aerospace",
     ".zprofile": "config/zsh/.zprofile",
     ".zshrc": "config/zsh/.zshrc",
@@ -67,8 +66,6 @@ def linked(dest, source):
 def app_for_source(source):
     if source == "Brewfile":
         return "homebrew"
-    if source.startswith("scripts/"):
-        return "wm"
     parts = source.split("/")
     return parts[2] if parts[1] in ("ai", "tty") else parts[1]
 
@@ -89,7 +86,10 @@ def install(home, dry_run, files=None, force=False):
     for name, src in files.items():
         dest, source = home / name, ROOT / src
         if not linked(dest, source):
-            if exists(dest) and not force:
+            # Migrate only the previous checkout-owned WM helper links.
+            legacy = (src in {"config/wm/scripts/wm.sh", "config/wm/scripts/wm-config.lua"}
+                      and linked(dest, ROOT / "scripts" / source.name))
+            if exists(dest) and not force and not legacy:
                 print(f"Skip existing configuration: {dest} (use --force to replace)")
                 continue
             pending.append((dest, source))

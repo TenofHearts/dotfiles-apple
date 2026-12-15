@@ -1,12 +1,16 @@
+local ok, heights = pcall(require, "./bar-heights.local.luau")
 return {
     theme = "native",
-    leading = { "app-menu", "workspaces", "wm-layout", "wm-mode" },
+    leading = { "active-window", "workspaces", "wm-layout", "wm-mode" },
     center = {},
-    trailing = { "control-center", "volume", "bluetooth", "wifi", "battery-details", "clock" },
-    priority = { "workspaces", "wm-mode", "wm-layout", "clock", "app-menu", "control-center", "battery-details", "wifi", "volume" },
+    trailing = { "volume", "bluetooth", "wifi", "battery-details", "clock" },
+    priority = { "workspaces", "wm-mode", "wm-layout", "clock", "active-window", "battery-details", "wifi", "volume" },
     -- Add back the per-display inset OmniWM subtracts from gaps.outer.top.
     -- The bar already reserves any height extending below the menu bar.
-    widgets = { ["wm-spacing"] = { placement = "belowBar" } },
+    widgets = {
+        ["wm-spacing"] = { placement = "belowBar" },
+        ["active-window"] = { display = "icon_only" },
+    },
     island = {
         root = "wm-spacing",
         displays = "all",
@@ -17,10 +21,5 @@ return {
             },
         },
     },
-    workspaceBar = {
-        position = "overlappingMenuBar",
-        fullWidth = true,
-        reserveLayoutSpace = true,
-        height = 32,
-    },
+    monitorBarOverrides = ok and heights or {},
 }

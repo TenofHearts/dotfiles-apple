@@ -1,7 +1,7 @@
 #!/bin/bash
 # Explicit lifecycle, following skhd-service.sh: installation starts no services.
 set -euo pipefail
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
 export PATH="/opt/homebrew/bin:/usr/local/bin:/Applications/OmniWM.app/Contents/MacOS:$HOME/Applications/OmniWM.app/Contents/MacOS:$PATH"
 config=${XDG_CONFIG_HOME:-$HOME/.config}
 action=${1:-}
@@ -50,11 +50,12 @@ check() {
 }
 start() {
   check "$1" || return
-  lua "$ROOT/scripts/wm-config.lua" "$1"
+  lua "$ROOT/config/wm/scripts/wm-config.lua" "$1"
   local other=aerospace
   [[ "$1" != aerospace ]] || other=omniwm
   stop "$other" || return
   if [[ "$1" == omniwm ]]; then
+    lua "$ROOT/config/wm/scripts/wm-config.lua" omniwm --sync-displays || echo 'Keeping cached bar heights' >&2
     if pgrep -x skhd >/dev/null; then "$ROOT/scripts/skhd-service.sh" stop; fi
     if pgrep -x sketchybar >/dev/null; then brew services stop sketchybar; fi
   fi

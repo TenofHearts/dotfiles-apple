@@ -1,8 +1,8 @@
 local M = {}
 local uv = require('luv')
 local source = assert(uv.fs_realpath(debug.getinfo(1, 'S').source:sub(2)))
-local root = assert(source:match('^(.*)/scripts/wm%-settings.lua$'))
-local omniwm = dofile(root .. '/scripts/omniwm-settings.lua')
+local root = assert(source:match('^(.*)/config/wm/scripts/wm%-settings.lua$'))
+local omniwm = dofile(root .. '/config/wm/scripts/omniwm-settings.lua')
 function M.read(path)
   local file = assert(io.open(path, 'r'))
   local content = file:read('*a'); file:close(); return content

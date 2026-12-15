@@ -2,7 +2,7 @@
 local M = {}
 local uv = require('luv')
 local monitor_keys = {
-  monitorBarOverrides = true, monitorDwindleOverrides = true, monitorGapOverrides = true,
+  monitorBarOverrides = true, monitorBorderOverrides = true, monitorDwindleOverrides = true, monitorGapOverrides = true,
   monitorNiriOverrides = true, monitorOrientationOverrides = true, monitors = true, routing = true,
 }
 local function exists(path)
@@ -65,6 +65,8 @@ local function literal(value, indent)
   lines[#lines+1] = indent .. '}'
   return table.concat(lines, '\n')
 end
+
+M.literal = literal
 
 local function runtime_source(shared, settings)
   local lines = {'--!strict', 'local shared = require("./settings.shared.luau")', '',

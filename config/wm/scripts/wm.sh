@@ -8,6 +8,7 @@ action=${1:-}
 [[ $# == 0 ]] || shift
 case "$backend" in aerospace|omniwm) ;; *) echo "Unknown backend: $backend" >&2; exit 2 ;; esac
 helper=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+if [[ "$action" == sync-displays ]]; then exec lua "$helper/wm-config.lua" "$backend" --sync-displays; fi
 if [[ "$action" == minimize ]]; then exec skhd -k 'cmd - m'; fi
 if [[ "$action" == help ]]; then exec open "$config/$backend/help.html"; fi
 if [[ "$backend" == aerospace ]]; then
@@ -19,8 +20,8 @@ if [[ "$backend" == aerospace ]]; then
   esac
 fi
 case "$action" in
-  tile|floating|fullscreen)
-    exec python3 "$helper/wm-window.py" "$action" "$@" ;;
+  admit) exec omniwmctl rule apply --focused ;;
+  profile) exec omniwmctl shell profile default ;;
   pause)
     exec osascript -e 'tell application "OmniWM" to quit' ;;
   *) echo "Unsupported OmniWM action: $action" >&2; exit 2 ;;

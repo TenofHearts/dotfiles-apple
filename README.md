@@ -23,7 +23,7 @@ To install just one component, use `./install.sh --only tmux`. Check it with `py
 
 Existing configurations are skipped by default. **`--force` replaces conflicting files, directories, or symlinks without a backup.** Back them up yourself before using it.
 
-After installation, open a new shell. The shared Zsh configuration provides `cx` for Codex, `oc` for OpenCode, and `rdp` for remote connections when their configurations are installed. Keep credentials and saved connections local. To start the selected window manager, run `./scripts/wm-service.sh start`; to change it, use `./scripts/wm-service.sh switch omniwm` or `./scripts/wm-service.sh switch aerospace`.
+After installation, open a new shell. The shared Zsh configuration provides `cx` for Codex, `oc` for OpenCode, and `rdp` for remote connections when their configurations are installed. Keep credentials and saved connections local. To start the selected window manager, run `./config/wm/scripts/wm-service.sh start`; to change it, use `./config/wm/scripts/wm-service.sh switch omniwm` or `./config/wm/scripts/wm-service.sh switch aerospace`.
 
 The `cx` launcher requires Python 3.11+ and passes shared preferences as command-line overrides. Codex saves model choices in your local `~/.codex/config.toml`.
 

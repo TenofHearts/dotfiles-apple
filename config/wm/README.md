@@ -4,3 +4,5 @@ This directory records the choice between [AeroSpace](../aerospace/) and [OmniWM
 
 OmniWM's native keyboard modes require macOS Input Monitoring permission. See the [shortcut sheet](../omniwm/help.html).
 
+
+The shared macOS display probe and bar sizing logic live in [scripts/](scripts/). Run `~/.config/wm/wm.sh sync-displays` to refresh the selected backend.

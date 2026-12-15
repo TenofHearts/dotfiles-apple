@@ -1,15 +1,4 @@
 -- Shared OmniWM preferences, required by the local settings.luau entrypoint.
-local remoteDesktopPassThrough = {
-  "Left Option+Shift+Semicolon",
-  "Left Option+Escape",
-  "Left Option+Shift+Escape",
-  "Left Option+H", "Left Option+J", "Left Option+K", "Left Option+L",
-  "Left Option+1", "Left Option+2", "Left Option+3", "Left Option+4", "Left Option+5",
-  "Left Option+6", "Left Option+7", "Left Option+8", "Left Option+9",
-  "Left Option+M", "Left Option+Q", "Left Option+Grave",
-  "Option+Tab", "Option+Shift+Tab",
-}
-
 return {
   general = {
     animationSpeed = 1, animationsEnabled = true, defaultLayoutType = "dwindle",
@@ -56,7 +45,7 @@ return {
     alwaysCenterSingleColumn = false, centerFocusedColumn = "onOverflow", defaultContainerPrimarySpan = 1,
     edgeGaps = true, edgePeekPercent = 1, fitToVisibleContainerCount = false, infiniteLoop = false,
     containerPrimarySpanPresets = { 1/3, 0.5, 2/3 }, resizeStepPercent = 5,
-    singleWindowFit = "100000x100000", visibleContainerCount = 1,
+    singleWindowFit = "container_primary_span", visibleContainerCount = 1,
   },
   overview = {
     enabled = true, invertScrollDirection = false, matchFocusBorder = true, mouseScrollSpeed = 1, zoom = 0.9,
@@ -73,6 +62,7 @@ return {
   workspaceBar = {
     enabled = true, fullWidth = true, hideEmptyWorkspaces = true, hideInNativeFullscreen = true, hoverPreviewsEnabled = false,
     position = "overlappingMenuBar", reserveLayoutSpace = true,
+    windowLevel = "floating", -- Let the revealed native menu bar appear above the bar and receive clicks.
   },
   windowSwitcher = {
     -- Option+Tab is bound in init.luau so appRules passThrough can yield it to remote desktop clients.
@@ -82,9 +72,6 @@ return {
   -- An explicit list leaves omitted global actions unassigned, except undo and redo.
   hotkeys = { { id = "undo", binding = "Unassigned" }, { id = "redo", binding = "Unassigned" } },
   appRules = {
-    -- Pass OmniWM shortcuts through while remote desktop clients are focused.
-    { bundleId = "com.microsoft.rdc.macos", id = "9E6CDDD9-F9A5-4283-907B-9F25CD57B60F", passThrough = remoteDesktopPassThrough },
-    { bundleId = "", appNameSubstring = "freerdp", id = "6396EA02-631D-4B56-8DD8-0DF4057DD468", passThrough = remoteDesktopPassThrough },
     -- Float secondary WeChat windows while preserving the main chat window.
     { bundleId = "com.tencent.xinWeChat", id = "4F019BBB-8EBB-457D-A7A0-B34AF16ACA37", layout = "float", titleRegex = "(?is)^(?!(?:微信|WeChat|Weixin)$).*$" },
     { bundleId = "com.google.Chrome", id = "D0DDB6A1-E2D5-4843-AD52-5E0494A076FF", layout = "float", titleRegex = "[Pp]icture.in.[Pp]icture" },
