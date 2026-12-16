@@ -2,10 +2,10 @@
 # Shared entry point for OmniWM, skhd and SketchyBar.
 set -euo pipefail
 export PATH="/opt/homebrew/bin:/usr/local/bin:/Applications/OmniWM.app/Contents/MacOS:$HOME/Applications/OmniWM.app/Contents/MacOS:$PATH"
+[[ $# == 1 ]] || { echo "Usage: $0 ACTION" >&2; exit 2; }
 config=${XDG_CONFIG_HOME:-$HOME/.config}
 backend=$(cat "$config/wm/backend")
-action=${1:-}
-[[ $# == 0 ]] || shift
+action=$1
 case "$backend" in aerospace|omniwm) ;; *) echo "Unknown backend: $backend" >&2; exit 2 ;; esac
 helper=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 if [[ "$action" == sync-displays ]]; then exec lua "$helper/wm-config.lua" "$backend" --sync-displays; fi

@@ -117,7 +117,7 @@ local function apply_overlay(settings, overlay)
   end
 end
 
-function M.compose(shared_source, local_settings, current_source)
+local function compose(shared_source, local_settings, current_source)
   local shared = settings_table(shared_source, 'settings.shared.luau')
   local workspaces = {}
   for index, workspace in ipairs(shared.workspaces) do
@@ -149,7 +149,9 @@ function M.compose(shared_source, local_settings, current_source)
 end
 
 function M.generate(files, directory, rebuild)
-  local shared, local_path, runtime = files.paths('omniwm', directory)
+  local shared = directory .. '/settings.shared.luau'
+  local local_path = directory .. '/monitors.local.luau'
+  local runtime = directory .. '/settings.luau'
   local already_seeded = exists(runtime)
   if already_seeded and not rebuild then return runtime, false end
   local source
@@ -159,7 +161,7 @@ function M.generate(files, directory, rebuild)
       .. literal({workspaceMonitorAssignments = {['7'] = 'secondary', ['8'] = 'secondary', ['9'] = 'secondary'}}, '') .. '\n'
   end
   local current = already_seeded and files.read(runtime) or nil
-  local content = M.compose(files.read(shared), source, current)
+  local content = compose(files.read(shared), source, current)
   files.write(local_path, source, true)
   return runtime, files.write(runtime, content, not rebuild)
 end

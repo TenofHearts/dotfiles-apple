@@ -1,2 +1,0 @@
-# OmniWM owns its shortcuts and modes in init.luau.
-# Keep this include empty; skhd loads independent app shortcuts separately.

@@ -1,4 +1,4 @@
 # Shared skhd entry point. Keep window-manager bindings in their own configs.
-# The installer selects wm -> config/<backend>/skhdrc without changing this file.
+# Only AeroSpace runs skhd. OmniWM uses native shortcuts.
 .load "wm"
 .load "apps"

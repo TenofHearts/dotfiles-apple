@@ -1,6 +1,7 @@
 #!/bin/bash
 # Install pinned SketchyBar modules into a dedicated LuaRocks tree.
 set -euo pipefail
+[[ $# == 0 ]] || { echo "Usage: $0" >&2; exit 2; }
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 TREE="${DOTFILES_LUA_TREE:-$HOME/.local/share/dotfiles-lua}"
 LUA_PREFIX="$(brew --prefix lua)"

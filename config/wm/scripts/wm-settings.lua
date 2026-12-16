@@ -33,15 +33,6 @@ function M.write(path, content, only_if_missing)
   end
   return true
 end
-function M.paths(backend, directory)
-  directory = directory or root .. '/config/' .. backend
-  if backend == 'omniwm' then
-    return directory .. '/settings.shared.luau', directory .. '/monitors.local.luau',
-      directory .. '/settings.luau'
-  end
-  assert(backend == 'aerospace', 'Unknown window manager')
-  return directory .. '/aerospace.shared.toml', directory .. '/monitors.local.toml', directory .. '/aerospace.toml'
-end
 function M.set_bar_gaps(specs)
   local rows, seen, fallback = {}, {}, 8
   for _, spec in ipairs(specs) do
@@ -63,10 +54,8 @@ function M.set_bar_gaps(specs)
   local content = '# Measured by SketchyBar; do not edit.\nouter.top = [' .. table.concat(values, ', ') .. ']\n'
   return M.write(root .. '/config/aerospace/sketchybar-gaps.local.toml', content)
 end
-function M.compose(backend, shared, local_settings)
-  if backend == 'omniwm' then return omniwm.compose(shared, local_settings) end
+local function compose_aerospace(shared, local_settings)
   local header = '# Generated from the shared config and monitors.local.toml; edit those files.\n'
-  assert(backend == 'aerospace', 'Unknown window manager')
   local section, assignments = nil, {}
   for line in (local_settings .. '\n'):gmatch('(.-)\n') do
     local table_name = line:match('^%s*%[([^%]]+)%]%s*$')
@@ -85,9 +74,13 @@ function M.compose(backend, shared, local_settings)
   end
   return header .. shared
 end
-function M.generate(backend, directory, rebuild)
-  if backend == 'omniwm' then return omniwm.generate(M, directory or root .. '/config/omniwm', rebuild) end
-  local shared, local_path, runtime = M.paths(backend, directory)
+function M.generate(backend, rebuild)
+  if backend == 'omniwm' then return omniwm.generate(M, root .. '/config/omniwm', rebuild) end
+  assert(backend == 'aerospace', 'Unknown window manager')
+  local directory = root .. '/config/aerospace'
+  local shared = directory .. '/aerospace.shared.toml'
+  local local_path = directory .. '/monitors.local.toml'
+  local runtime = directory .. '/aerospace.toml'
   local file = io.open(local_path, 'r')
   if file then file:close() else
     local defaults = '# Machine-specific screen settings; ignored by Git.\n'
@@ -96,8 +89,8 @@ function M.generate(backend, directory, rebuild)
     defaults = defaults .. '"9" = ["secondary", "main"]\n'
     M.write(local_path, defaults, true)
   end
-  local content = M.compose(backend, M.read(shared), M.read(local_path))
-  local measured = io.open((directory or root .. '/config/aerospace') .. '/sketchybar-gaps.local.toml', 'r')
+  local content = compose_aerospace(M.read(shared), M.read(local_path))
+  local measured = io.open(directory .. '/sketchybar-gaps.local.toml', 'r')
   if measured then
     local gaps = measured:read('*a'); measured:close()
     local top = assert(gaps:match('\n(outer%.top = [^\n]+)'), 'Invalid measured bar clearance')

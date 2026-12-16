@@ -17,14 +17,27 @@ On a new Mac, run `./scripts/bootstrap.sh` to install software and dependencies 
 ./install.sh --dry-run           # Preview configuration links
 ./install.sh                     # Link the configurations
 python3 scripts/links.py status  # Check the installed links
+python3 -m unittest discover -s tests  # Check references between installed configs
 ```
 
 To install just one component, use `./install.sh --only tmux`. Check it with `python3 scripts/links.py status --only tmux`. Run `./install.sh --help` for the full list of components.
 
 Existing configurations are skipped by default. **`--force` replaces conflicting files, directories, or symlinks without a backup.** Back them up yourself before using it.
 
-After installation, open a new shell. The shared Zsh configuration provides `cx` for Codex, `oc` for OpenCode, and `rdp` for remote connections when their configurations are installed. Keep credentials and saved connections local. To start the selected window manager, run `./config/wm/scripts/wm-service.sh start`; to change it, use `./config/wm/scripts/wm-service.sh switch omniwm` or `./config/wm/scripts/wm-service.sh switch aerospace`.
+After installation, open a new shell. The shared Zsh configuration provides `cx` for Codex, `oc` for OpenCode, and `rdp` for remote connections when their configurations are installed. Keep credentials and saved connections local.
 
 The `cx` launcher requires Python 3.11+ and passes shared preferences as command-line overrides. Codex saves model choices in your local `~/.codex/config.toml`.
+
+### Window managers
+
+Installation links both configurations and starts no services. A new installation defaults to AeroSpace. Reinstalling preserves the selection. Use the service script to start or switch managers.
+
+```sh
+./config/wm/scripts/wm-service.sh start
+./config/wm/scripts/wm-service.sh switch omniwm
+./config/wm/scripts/wm-service.sh switch aerospace
+```
+
+If you previously selected OmniWM, run `./install.sh --only skhd` once to migrate its old shortcut link. The installer’s `--wm` option and the `links.py select-wm` command have been removed.
 
 See the [window manager notes](config/wm/README.md) for OmniWM settings and keyboard modes.

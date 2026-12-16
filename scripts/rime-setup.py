@@ -4,7 +4,11 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
+
+if len(sys.argv) != 1:
+    sys.exit("Usage: scripts/rime-setup.py")
 
 REVISION = "3aea6d3694fb3d94ec663641f021f788822897ad"
 target = Path.home() / "Library/Rime"
